@@ -74,7 +74,95 @@ fieldsMap = {
         'oairecerif.author.affiliation': '',
         'oairecerif.editor.affiliation': '',
     },
-    
+    'Performances': {
+        'id': '',
+        'collection': '',
+        'genre': 'genre',
+        'crisevent.organizerou': '',
+        'dc.date.accessioned': '',
+        'dc.date.available': '',
+        'dc.description.provenance[en]': '',
+        'dc.identifier.uri': '',
+        'dc.title': '',
+        'dc.type': '',
+        'dspace.entity.type': '',
+        'oairecerif.acronym': '',
+        'oairecerif.event.country': '',
+        'oairecerif.event.endDate': '',
+        'oairecerif.event.place': '',
+        'oairecerif.event.startDate': '',
+    },
+    'Theses': {
+        'id': '',
+        'collection': '',
+        'genre': 'genre',
+        'dc.affiliation': '',
+        'dc.city': '',
+        'dc.contributor.author': 'authors',
+        'dc.country': '',
+        'dc.date.accessioned': '',
+        'dc.date.available': '',
+        'dc.date.issued': 'dateIssued',
+        'dc.description.provenance[en]': '',
+        'dc.fieldofresearch': '',
+        'dc.identifier.doi': '',
+        'dc.identifier.uri': '',
+        'dc.relation.journal': '',
+        'dc.title': '',
+        'dc.type': '',
+        'dspace.entity.type': '',
+        'oaire.citation.endPage': '',
+        'oaire.citation.issue': '',
+        'oaire.citation.startPage': '',
+        'oaire.citation.volume': '',
+        'oairecerif.author.affiliation': '',
+    },
+    'Patents': {
+        'id': '',
+        'collection': '',
+        'genre': 'genre',
+        'datacite.subject.fos': '',
+        'dc.contributor.author': 'authors',
+        'dc.date.accessioned': '',
+        'dc.date.available': '',
+        'dc.description.abstract': 'abstract',
+        'dc.description.provenance[en]': '',
+        'dc.identifier.uri': '',
+        'dc.title': '',
+        'dc.type': '',
+        'dcterms.dateAccepted': '',
+        'dspace.entity.type': '',
+        'oairecerif.author.affiliation': '',
+    },
+    'Projects': {
+        'id': '',
+        'collection': '',
+        'genre': 'genre',
+        'crispj.coordinator': '',
+        'crispj.investigator': '',
+        'crispj.openaireid': '',
+        'datacite.subject.fos': '',
+        'dc.date.accessioned': '',
+        'dc.date.available': '',
+        'dc.description.abstract': 'abstract',
+        'dc.description.provenance[en]': '',
+        'dc.identifier.uri': '',
+        'dc.title': '',
+        'dc.type': '',
+        'dspace.entity.type': '',
+        'oairecerif.acronym': '',
+        'oairecerif.project.endDate': '',
+        'oairecerif.project.startDate': '',
+    },
+    'Other': {
+        'abstract': 'abstract',
+        'authors': 'authors',
+        'dateIssued': 'dateIssued',
+        'genre': 'genre',
+        'objid': 'objid',
+        'title': 'title',
+        'typeOfResource': 'typeOfResource',
+    }
 }
 
 srcDir = 'C:/Users/Maker/Desktop/knigi/eprints/eprints'
@@ -118,68 +206,43 @@ affiliations = {
     "UGD Centers and Institutes": "",
 }
 
-##types = {
-##    'Publications': [
-##        'Article',
-##        'Book Section',
-##        'Monograph',
-##        'Conference or Workshop Item',
-##        'Book',
-##    ],
-##    'Performances': [
-##        'Performance',
-##        'Composition',
-##        'Image',
-##        'Video',
-##        'Audio',
-##        'Artefact',
-##        'Show/Exhibition',
-##    ],
-##    'Theses': ['Thesis'],
-##    'Patents': ['Patent'],
-##    'Projects': ['Project'],
-##    'Other': [
-##        'Experiment',
-##        'Teaching Resource',
-##        'Other',
-##        'Dataset',
-##    ]
-##}
-
 mdfs = {}
 
 for typeName in types:
-    mdfs[typeName] = pd.DataFrame()
+    mdf = pd.DataFrame()
 
-for filename in filenames:
-    abspath = os.path.join(srcDir, filename + '.csv')
-    print('Mapping ' + abspath)
-    df = pd.read_csv(abspath)
+    for filename in filenames:
+        abspath = os.path.join(srcDir, filename + '.csv')
+        print('Mapping ' + abspath)
+        df = pd.read_csv(abspath)
 
-    temp_df = pd.DataFrame()
+        temp_df = pd.DataFrame()
+        
+        temp_df['dc.affiliation'] = affiliations[filename]
+
+        for srcColumn, tarColumn in fieldsMap[typeName].items():
+            
+            if not tarColumn:
+                temp_df[srcColumn] = ''
+                continue
+            
+            temp_df[srcColumn] = df[tarColumn]
+
+        groups = temp_df.groupby('genre')
+
+        for value, group in groups:
+            group = group.drop(columns=['genre'])
+            mdf = pd.concat([mdf, group], ignore_index=True)
     
-    temp_df['dc.affiliation'] = affiliations[filename]
-
-    for srcColumn, tarColumn in fieldsMap.items():
-        
-        if not tarColumn:
-            temp_df[srcColumn] = ''
-            continue
-        
-        temp_df[srcColumn] = df[tarColumn]
-
-    groups = temp_df.groupby('genre')
-
-    for value, group in groups:
-        group = group.drop(columns=['genre'])
-        t = typesMap[value]
-        mdfs[t] = pd.concat([mdfs[t], group], ignore_index=True)
-
-for typeName in types:
     path = os.path.join(tarPath, typeName + '.csv')
-    mdfs[typeName].to_csv(path, index=False)
+    mdf.to_csv(path, index=False)
 
-##mdf = pd.DataFrame()
+
+
+
+
+
+
 
 ##for filename in filenames:
 ##    abspath = os.path.join(srcDir, filename + '.csv')
@@ -198,10 +261,16 @@ for typeName in types:
 ##        
 ##        temp_df[srcColumn] = df[tarColumn]
 ##
-##    mdf = pd.concat([mdf, temp_df], ignore_index=True)
+##    groups = temp_df.groupby('genre')
+##
+##    for value, group in groups:
+##        group = group.drop(columns=['genre'])
+##        t = typesMap[value]
+##        mdfs[t] = pd.concat([mdfs[t], group], ignore_index=True)
+##
+##for typeName in types:
+##    path = os.path.join(tarPath, typeName + '.csv')
+##    mdfs[typeName].to_csv(path, index=False)
 
-
-
-##mdf.to_csv(tarPath, index=False)
 
 print('Mapped file saved at: ' + tarPath)
