@@ -1,6 +1,9 @@
 import pandas as pd
 import os
 
+srcDir = 'C:/Users/Maker/Desktop/knigi/eprints/eprints'
+tarPath = 'C:/Users/Maker/Desktop/knigi/'
+
 types = [
     'Publications',
     'Performances',
@@ -11,25 +14,50 @@ types = [
 ]
 
 typesMap = {
-    'Article': 'Publications',
-    'Book Section': 'Publications',
-    'Monograph': 'Publications',
-    'Conference or Workshop Item': 'Publications',
-    'Book': 'Publications',
-    'Performance': 'Performances',
-    'Composition': 'Performances',
-    'Image': 'Performances',
-    'Video': 'Performances',
-    'Audio': 'Performances',
-    'Artefact': 'Performances',
-    'Show/Exhibition': 'Performances',
-    'Thesis': 'Theses',
-    'Patent': 'Patents',
-    'Project': 'Projects',
-    'Experiment': 'Other',
-    'Teaching Resource': 'Other',
-    'Other': 'Other',
-    'Dataset': 'Other',
+   'Publications': [
+       'Article',
+       'Book Section',
+       'Monograph',
+       'Conference or Workshop Item',
+       'Book',
+   ],
+   'Performances': [
+       'Performance',
+       'Composition',
+       'Image',
+       'Video',
+       'Audio',
+       'Artefact',
+       'Show/Exhibition',
+   ],
+   'Theses': ['Thesis'],
+   'Patents': ['Patent'],
+   'Projects': ['Project'],
+   'Other': [
+       'Experiment',
+       'Teaching Resource',
+       'Other',
+       'Dataset',
+   ]
+}
+
+coarTypes = {
+    'Publications': {
+        'dc.type:genre': {
+            'Article': 'text::journal::journal article::publication-coar-types:c_6501::600',
+            'Book Section': 'text::book::book part::publication-coar-types:c_3248',
+            'Monograph': 'text::monograph::publication-coar-types:c_0002',
+            'Conference or Workshop Item': 'text::conference output::publication-coar-types:c_c94f',
+            'Book': 'text::book::publication-coar-types:c_2f33',
+        }
+    },
+##    'Theses': {
+##        'dc.type:thesisType': {
+##            'Bachelor': 'thesis::bachelor thesis::thesis-coar-types:c_7a1f',
+##            'Doctoral': 'thesis::doctoral thesis::thesis-coar-types:c_db06',
+##            'Master': 'thesis::master thesis::thesis-coar-types:c_bdcc',
+##        }
+##    }
 }
 
 fieldsMap = {
@@ -165,9 +193,6 @@ fieldsMap = {
     }
 }
 
-srcDir = 'C:/Users/Maker/Desktop/knigi/eprints/eprints'
-tarPath = 'C:/Users/Maker/Desktop/knigi/'
-
 filenames = [
     "Art Academy",
     "Faculty of Agriculture",
@@ -209,17 +234,21 @@ affiliations = {
 mdfs = {}
 
 for typeName in types:
-    mdf = pd.DataFrame()
+    mdfs[typeName] = pd.DataFrame()
 
+# Creating a separate data frame for all collection types in DSpace
+for typeName in types:
+    mdf = pd.DataFrame()
+    print('Mapping ' + typeName)
+    
+# Iterating over all collection types in DSpace
+for typeName in types:
     for filename in filenames:
         abspath = os.path.join(srcDir, filename + '.csv')
-        print('Mapping ' + abspath)
         df = pd.read_csv(abspath)
-
         temp_df = pd.DataFrame()
-        
-        temp_df['dc.affiliation'] = affiliations[filename]
 
+        # Mapping field values
         for srcColumn, tarColumn in fieldsMap[typeName].items():
             
             if not tarColumn:
@@ -228,49 +257,28 @@ for typeName in types:
             
             temp_df[srcColumn] = df[tarColumn]
 
+        # Generating the affiliation based on the filename
+        temp_df['dc.affiliation'] = affiliations[filename]
+
+        # Mapping specific cell values
+        if typeName in coarTypes:
+            for tn, fields in coarTypes.items():
+                for fieldNameMap, mappings in fields.items():
+                    [tarColumn, srcColumn] = fieldNameMap.split(':')
+                    temp_df[tarColumn] = df[srcColumn].map(mappings)
+
+        # Grouping records by genre
         groups = temp_df.groupby('genre')
 
+        # Splitting the records to the corresponding CSV data frames based on the genre
         for value, group in groups:
-            group = group.drop(columns=['genre'])
-            mdf = pd.concat([mdf, group], ignore_index=True)
-    
+            if value in typesMap[typeName]:
+                group = group.drop(columns=['genre'])
+                mdfs[typeName] = pd.concat([mdfs[typeName], group], ignore_index=True)
+
+# Saving the separate data frames as CSV files
+for typeName in types:
     path = os.path.join(tarPath, typeName + '.csv')
-    mdf.to_csv(path, index=False)
+    mdfs[typeName].to_csv(path, index=False)
 
-
-
-
-
-
-
-
-##for filename in filenames:
-##    abspath = os.path.join(srcDir, filename + '.csv')
-##    print('Mapping ' + abspath)
-##    df = pd.read_csv(abspath)
-##
-##    temp_df = pd.DataFrame()
-##    
-##    temp_df['dc.affiliation'] = affiliations[filename]
-##
-##    for srcColumn, tarColumn in fieldsMap.items():
-##        
-##        if not tarColumn:
-##            temp_df[srcColumn] = ''
-##            continue
-##        
-##        temp_df[srcColumn] = df[tarColumn]
-##
-##    groups = temp_df.groupby('genre')
-##
-##    for value, group in groups:
-##        group = group.drop(columns=['genre'])
-##        t = typesMap[value]
-##        mdfs[t] = pd.concat([mdfs[t], group], ignore_index=True)
-##
-##for typeName in types:
-##    path = os.path.join(tarPath, typeName + '.csv')
-##    mdfs[typeName].to_csv(path, index=False)
-
-
-print('Mapped file saved at: ' + tarPath)
+print('Mapped files saved at: ' + tarPath)
