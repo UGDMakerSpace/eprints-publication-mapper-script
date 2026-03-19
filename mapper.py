@@ -15,56 +15,62 @@ types = [
 
 typesMap = {
    'Publications': [
-       'Article',
-       'Book Section',
-       'Monograph',
-       'Conference or Workshop Item',
-       'Book',
+       'article',
+       'book_section',
+       'monograph',
+       'conference_item',
+       'book',
    ],
    'Performances': [
-       'Performance',
-       'Composition',
-       'Image',
-       'Video',
-       'Audio',
-       'Artefact',
-       'Show/Exhibition',
+       'performance',
+       'composition',
+       'image',
+       'video',
+       'audio',
+       'artefact',
+       'show_exhibition',
    ],
    'Theses': ['Thesis'],
    'Patents': ['Patent'],
    'Projects': ['Project'],
    'Other': [
-       'Experiment',
-       'Teaching Resource',
-       'Other',
-       'Dataset',
+       'experiment',
+       'teaching_resource',
+       'other',
+       'dataset',
    ]
+}
+
+collectionIdsMap = {
+    'Publications': '123456789/23',
+    'Performances': '123456789/25',
+    'Theses': '123456789/24',
+    'Patents': '123456789/30',
+    'Projects': '123456789/29',
+    'Other': '',
 }
 
 coarTypes = {
     'Publications': {
         'dc.type:Genre': {
-            'Article': 'text::journal::journal article::publication-coar-types:c_6501::600',
-            'Book Section': 'text::book::book part::publication-coar-types:c_3248::600',
-            'Monograph': 'text::monograph::publication-coar-types:c_0002::600',
-            'Conference or Workshop Item': 'text::conference output::publication-coar-types:c_c94f::600',
-            'Book': 'text::book::publication-coar-types:c_2f33::600',
+            'article': 'text::journal::journal article::publication-coar-types:c_6501::600',
+            'book_section': 'text::book::book part::publication-coar-types:c_3248::600',
+            'monograph': 'text::monograph::publication-coar-types:c_0002::600',
+            'conference_item': 'text::conference output::publication-coar-types:c_c94f::600',
+            'book': 'text::book::publication-coar-types:c_2f33::600',
         }
     },
-   'Theses': {
-       'dc.type:Thesis type': {
-           'diploma': 'thesis::bachelor thesis::thesis-coar-types:c_7a1f::600',
-           'doctoral': 'thesis::doctoral thesis::thesis-coar-types:c_db06::600',
-           'masters': 'thesis::master thesis::thesis-coar-types:c_bdcc::600',
-       }
-   }
+    'Theses': {
+        'dc.type:Thesis type': {
+            'diploma': 'thesis::bachelor thesis::thesis-coar-types:c_7a1f::600',
+            'doctoral': 'thesis::doctoral thesis::thesis-coar-types:c_db06::600',
+            'masters': 'thesis::master thesis::thesis-coar-types:c_bdcc::600',
+        }
+    }
 }
 
 fieldsMap = {
     'Publications': {
-        'id': '',
-        'collection': '',
-        'datacite.subject.fos': 'Subject',
         'dc.city': '',
         'Genre': 'Genre',
         'Thesis type': 'Thesis type',
@@ -96,16 +102,12 @@ fieldsMap = {
         'dc.title[en]': '',
         'dc.type': '',
         'dspace.entity.type': '',
-        # 'oaire.citation.endPage': '',
         'oaire.citation.issue': 'Number',
-        # 'oaire.citation.startPage': '',
         'oaire.citation.volume': 'Volume',
         'oairecerif.author.affiliation': '',
         'oairecerif.editor.affiliation': '',
     },
     'Performances': {
-        'id': '',
-        'collection': '',
         'Genre': 'Genre',
         'Thesis type': 'Thesis type',
         'crisevent.organizerou': '',
@@ -123,8 +125,6 @@ fieldsMap = {
         'oairecerif.event.startDate': '',
     },
     'Theses': {
-        'id': '',
-        'collection': '',
         'Genre': 'Genre',
         'Thesis type': 'Thesis type',
         'dc.affiliation': '',
@@ -142,18 +142,13 @@ fieldsMap = {
         'dc.title': 'Title',
         'dc.type': '',
         'dspace.entity.type': '',
-        # 'oaire.citation.endPage': '',
         'oaire.citation.issue': 'Number',
-        # 'oaire.citation.startPage': '',
         'oaire.citation.volume': 'Volume',
         'oairecerif.author.affiliation': '',
     },
     'Patents': {
-        'id': '',
-        'collection': '',
         'Genre': 'Genre',
         'Thesis type': 'Thesis type',
-        'datacite.subject.fos': 'Subject',
         'dc.contributor.author': 'Authors',
         'dc.date.accessioned': '',
         'dc.date.available': '',
@@ -167,8 +162,6 @@ fieldsMap = {
         'oairecerif.author.affiliation': '',
     },
     'Projects': {
-        'id': '',
-        'collection': '',
         'Genre': 'Genre',
         'Thesis type': 'Thesis type',
         'crispj.coordinator': '',
@@ -189,28 +182,28 @@ fieldsMap = {
     },
     'Other': {
         'Abstract': 'Abstract',
-		'Authors': 'Authors',
-		'Date Issued': 'Date Issued',
-		'Genre': 'Genre',
-		'Title': 'Title',
-		'ISBN': 'ISBN',
-		'ISSN': 'ISSN',
-		'DOI': 'DOI',
-		'Volume': 'Volume',
-		'Number': 'Number',
-		'Page Range': 'Page Range',
-		'Impact factor': 'Impact factor',
-		'Impact factor value': 'Impact factor value',
-		'Journal or publication title': 'Journal or publication title',
-		'Publisher': 'Publisher',
-		'Funders': 'Funders',
-		'Event title': 'Event title',
-		'Event type': 'Event type',
-		'Event location': 'Event location',
-		'Event dates': 'Event dates',
-		'Thesis type': 'Thesis type',
-		'Identification number': 'Identification number',
-		'Subject': 'Subject',
+        'Authors': 'Authors',
+        'Date Issued': 'Date Issued',
+        'Genre': 'Genre',
+        'Title': 'Title',
+        'ISBN': 'ISBN',
+        'ISSN': 'ISSN',
+        'DOI': 'DOI',
+        'Volume': 'Volume',
+        'Number': 'Number',
+        'Page Range': 'Page Range',
+        'Impact factor': 'Impact factor',
+        'Impact factor value': 'Impact factor value',
+        'Journal or publication title': 'Journal or publication title',
+        'Publisher': 'Publisher',
+        'Funders': 'Funders',
+        'Event title': 'Event title',
+        'Event type': 'Event type',
+        'Event location': 'Event location',
+        'Event dates': 'Event dates',
+        'Thesis type': 'Thesis type',
+        'Identification number': 'Identification number',
+        'Subject': 'Subject',
     }
 }
 
@@ -310,14 +303,19 @@ for typeName in types:
         df = pd.read_csv(abspath)
         temp_df = pd.DataFrame()
 
+        # Generate UUID
+        temp_df['id'] = ["\"+\"" for _ in range(len(df))]
+
         # Mapping field values
         for srcColumn, tarColumn in fieldsMap[typeName].items():
-            
             if not tarColumn:
                 temp_df[srcColumn] = ''
                 continue
             
             temp_df[srcColumn] = df[tarColumn]
+
+        # Set collection ID
+        temp_df['collection'] = collectionIdsMap[typeName]
 
         # Generating the affiliation based on the filename
         temp_df['dc.affiliation'] = affiliations[filename]
@@ -339,7 +337,7 @@ for typeName in types:
 
         # Map subject columns for publications
         if typeName == 'Publications':
-            temp_df['datacite.subject.fos'] = temp_df['datacite.subject.fos'].map(subjects)
+            temp_df['datacite.subject.fos'] = df['Subject'].map(subjects)
 
         # Splitting the records to the corresponding CSV data frames based on the genre
         for value, group in groups:
@@ -350,6 +348,6 @@ for typeName in types:
 # Saving the separate data frames as CSV files
 for typeName in types:
     path = os.path.join(tarPath, typeName + '.csv')
-    mdfs[typeName].to_csv(path, index=False)
+    mdfs[typeName].to_csv(path, index=False, encoding='utf-8')
 
 print('Mapped files saved at: ' + tarPath)
