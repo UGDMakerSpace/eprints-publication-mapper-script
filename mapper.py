@@ -53,18 +53,18 @@ collectionIdsMap = {
 coarTypes = {
     'Publications': {
         'dc.type:Genre': {
-            'article': 'text::journal::journal article::publication-coar-types:c_6501::600',
-            'book_section': 'text::book::book part::publication-coar-types:c_3248::600',
-            'monograph': 'text::monograph::publication-coar-types:c_0002::600',
-            'conference_item': 'text::conference output::publication-coar-types:c_c94f::600',
-            'book': 'text::book::publication-coar-types:c_2f33::600',
+            'article': 'journal article::publication-coar-types:c_6501::600',
+            'book_section': 'book part::publication-coar-types:c_3248::600',
+            'monograph': 'monograph::publication-coar-types:c_0002::600',
+            'conference_item': 'conference output::publication-coar-types:c_c94f::600',
+            'book': 'book::publication-coar-types:c_2f33::600',
         }
     },
     'Theses': {
         'dc.type:Thesis type': {
-            'diploma': 'thesis::bachelor thesis::thesis-coar-types:c_7a1f::600',
-            'doctoral': 'thesis::doctoral thesis::thesis-coar-types:c_db06::600',
-            'masters': 'thesis::master thesis::thesis-coar-types:c_bdcc::600',
+            'diploma': 'bachelor thesis::thesis-coar-types:c_7a1f::600',
+            'doctoral': 'doctoral thesis::thesis-coar-types:c_db06::600',
+            'masters': 'master thesis::thesis-coar-types:c_bdcc::600',
         }
     }
 }
@@ -322,10 +322,9 @@ for typeName in types:
 
         # Mapping specific cell values
         if typeName in coarTypes:
-            for tn, fields in coarTypes.items():
-                for fieldNameMap, mappings in fields.items():
-                    [tarColumn, srcColumn] = fieldNameMap.split(':')
-                    temp_df[tarColumn] = df[srcColumn].map(mappings)
+            for fieldNameMap, mappings in coarTypes[typeName].items():
+                [tarColumn, srcColumn] = fieldNameMap.split(':')
+                temp_df[tarColumn] = temp_df[srcColumn].map(mappings)
 
         # Grouping records by genre
         groups = temp_df.groupby('Genre')
